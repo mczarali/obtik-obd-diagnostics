@@ -210,11 +210,8 @@ class _PassiveObdMenuPageState extends State<PassiveObdMenuPage> {
   }
 
   Widget _buildConnectionSourceBadge(ObtikController ctrl) {
-    final isDemo = ctrl.isSimulatorActive;
-    final isReal = ctrl.isRealVehicleConnected;
-    final color = isDemo
-        ? ObtikTheme.warningAmber
-        : (isReal ? ObtikTheme.emeraldMint : ObtikTheme.criticalRed);
+    final color =
+        ctrl.isConnected ? ObtikTheme.emeraldMint : ObtikTheme.criticalRed;
     return InkWell(
       borderRadius: BorderRadius.circular(999),
       onTap: () {

@@ -184,8 +184,7 @@ class _DtcScanViewState extends State<DtcScanView> {
       activeCount: activeCount,
       pendingCount: pendingCount,
       permanentCount: permanentCount,
-      requireExplicitCheckbox:
-          !ctrl.isSimulatorActive || ctrl.requireStrictClearSafetyOnSimulator,
+      requireExplicitCheckbox: true,
       hasSecurityGatewayLocked: ctrl.hasAnySecurityGatewayLocked,
     );
     if (!confirmed || !mounted) return;
@@ -207,33 +206,6 @@ class _DtcScanViewState extends State<DtcScanView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (ctrl.isSimulatorActive)
-          Container(
-            key: const Key('demo_mode_warning_banner'),
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            color: ObtikTheme.warningAmber.withValues(alpha: 0.18),
-            child: const Row(
-              children: [
-                Icon(
-                  Icons.science_outlined,
-                  size: 16,
-                  color: ObtikTheme.warningAmber,
-                ),
-                SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    'DEMO / SİMÜLATÖR VERİSİ — GERÇEK ARAÇ DEĞİL',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: ObtikTheme.warningAmber,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         Container(
           key: const Key('active_protocol_profile_banner'),
           width: double.infinity,
@@ -1178,7 +1150,7 @@ class _DtcScanViewState extends State<DtcScanView> {
           style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
-          '${h.isSimulated ? "[DEMO] " : ""}${EcuDirectoryService.formatReadableEcuLabel(h.ecuAddress)} • $statusLabel • ${isCleared ? "Temizlendi (${_fmtDate(h.clearedAt!)})" : "Tespit: ${_fmtDate(h.detectedAt)}"}',
+          '${EcuDirectoryService.formatReadableEcuLabel(h.ecuAddress)} • $statusLabel • ${isCleared ? "Temizlendi (${_fmtDate(h.clearedAt!)})" : "Tespit: ${_fmtDate(h.detectedAt)}"}',
           style: const TextStyle(fontSize: 11.5, color: ObtikTheme.textMuted),
         ),
       ),

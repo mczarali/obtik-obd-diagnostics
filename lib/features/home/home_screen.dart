@@ -279,15 +279,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   isConnected
                       ? '${widget.controller.connectionSourceBadgeLabel} • ${widget.controller.obdStatus.protocolName ?? "Bağlı"}'
-                      : 'Çevrimdışı Mod • Menüler önizlenebilir',
+                      : 'Bağlı Değil • Bluetooth Classic (SPP) ile bağlanın',
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: widget.controller.isSimulatorActive
-                        ? ObtikTheme.warningAmber
-                        : (isConnected
-                            ? ObtikTheme.emeraldMint
-                            : ObtikTheme.textMuted),
+                    color: isConnected
+                        ? ObtikTheme.emeraldMint
+                        : ObtikTheme.textMuted,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

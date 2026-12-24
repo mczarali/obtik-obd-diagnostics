@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
 import '../../app/obtik_controller.dart';
-import '../../obd/simulator/virtual_elm327_simulator.dart';
 import '../fuel/widgets/tl_fuel_cost_card.dart';
 import '../home/passive_obd_menu_page.dart';
 import 'models/live_sensor_models.dart';
@@ -179,10 +178,6 @@ class _LiveSensorsViewState extends State<LiveSensorsView> {
             if (!isOffline && snap.alerts.isNotEmpty) ...[
               const SizedBox(height: 10),
               ...snap.alerts.map(_buildCoherenceAlertCard),
-            ],
-            if (!isOffline && ctrl.isSimulatorActive) ...[
-              const SizedBox(height: 10),
-              _buildSimulatorAnomalyStrip(ctrl),
             ],
             const SizedBox(height: 12),
             TextField(
@@ -493,49 +488,6 @@ class _LiveSensorsViewState extends State<LiveSensorsView> {
                     ),
                   ),
                 ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSimulatorAnomalyStrip(ObtikController ctrl) {
-    final activeMode = ctrl.simulatorAnomalyMode;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Simülatör Sensör Test Senaryosu (⚠️ Doğrulama)',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: ObtikTheme.textMuted,
-              ),
-            ),
-            const SizedBox(height: 6),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: SimAnomalyMode.values.map((mode) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
-                      key: Key('sim_anomaly_${mode.name}'),
-                      visualDensity: VisualDensity.compact,
-                      label: Text(
-                        mode.labelTurkish,
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                      selected: activeMode == mode,
-                      onSelected: (_) => ctrl.setSimulatorAnomalyMode(mode),
-                    ),
-                  );
-                }).toList(growable: false),
               ),
             ),
           ],

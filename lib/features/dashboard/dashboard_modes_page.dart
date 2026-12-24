@@ -191,13 +191,9 @@ class _DashboardModesPageState extends State<DashboardModesPage> {
                 const SizedBox(height: 2),
                 Builder(
                   builder: (_) {
-                    final isDemo = ctrl.isSimulatorActive;
-                    final isReal = ctrl.isRealVehicleConnected;
-                    final color = isDemo
-                        ? ObtikTheme.warningAmber
-                        : (isReal
-                            ? ObtikTheme.emeraldMint
-                            : ObtikTheme.criticalRed);
+                    final color = ctrl.isConnected
+                        ? ObtikTheme.emeraldMint
+                        : ObtikTheme.criticalRed;
                     return Container(
                       key: const Key('connection_source_badge'),
                       padding: const EdgeInsets.symmetric(

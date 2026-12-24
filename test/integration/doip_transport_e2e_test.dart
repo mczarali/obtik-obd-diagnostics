@@ -176,7 +176,7 @@ void main() {
           ),
         ),
         logger: DiagnosticLogger(),
-        simulatorChunkDelay: Duration.zero,
+        adapterPostResetDelay: Duration.zero,
       );
       await controller.initialize();
       addTearDown(() async {

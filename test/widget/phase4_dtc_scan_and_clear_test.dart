@@ -9,9 +9,9 @@ import 'package:obtik/core/storage/local_database.dart';
 import 'package:obtik/features/fuel/fuel_price_service.dart';
 import 'package:obtik/features/vehicles/vehicle_profile.dart';
 import 'package:obtik/obd/models/obd_connection_type.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../support/test_obd_transport_helper.dart';
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
@@ -34,7 +34,7 @@ void main() {
       database: db,
       secureConfig: secureConfig,
       logger: logger,
-      simulatorChunkDelay: Duration.zero,
+      adapterPostResetDelay: Duration.zero,
     );
     await controller.initialize();
     return (controller, db);
@@ -73,9 +73,11 @@ void main() {
       ),
     );
 
-    await controller.connectWithSimulator(
+    await connectTestObdDevice(
+      controller,
       archetype: VehicleSimArchetype.modernTurboDiesel,
       channelType: ObdConnectionType.ble,
+      initialRpmOverride: 0,
     );
 
     await tester.pumpWidget(
@@ -181,13 +183,15 @@ void main() {
     );
     expect(find.byKey(const Key('dtc_card_P1400_active')), findsOneWidget);
 
-    // Şimdi Evet, Hafızayı Temizle
+    // Şimdi fiziksel güvenlik onay kutusunu işaretle -> Evet, Hafızayı Temizle
     await tester.scrollUntilVisible(
       find.byKey(const Key('dtc_clear_button')),
       -200,
       scrollable: verticalScroll,
     );
     await tester.tap(find.byKey(const Key('dtc_clear_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('dtc_clear_parked_checkbox')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('dtc_clear_confirm_button')));
     await tester.pumpAndSettle();
@@ -245,7 +249,7 @@ void main() {
         selectedEcu: 'Magneti Marelli IAW 5SF8',
       ),
     );
-    await controller.connectWithSimulator(
+    await connectTestObdDevice(controller, 
       archetype: VehicleSimArchetype.lpgConvertedGasoline,
       channelType: ObdConnectionType.wifi,
     );

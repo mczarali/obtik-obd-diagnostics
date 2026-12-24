@@ -12,14 +12,14 @@ import 'package:obtik/obd/models/dtc_code.dart';
 import 'package:obtik/obd/models/obd_connection_type.dart';
 import 'package:obtik/obd/models/obd_device.dart';
 import 'package:obtik/obd/models/obd_protocol.dart';
+import 'package:obtik/obd/protocol/diagnostic_security_guard.dart';
 import 'package:obtik/obd/protocol/iso_tp_reassembler.dart';
 import 'package:obtik/obd/protocol/obd_protocol_engine.dart';
 import 'package:obtik/obd/protocol/pid_decoder.dart';
 import 'package:obtik/obd/protocol/readiness_and_freeze_decoder.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
-import 'package:obtik/obd/simulator/virtual_elm327_simulator.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../support/test_obd_transport_helper.dart';
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
@@ -303,7 +303,15 @@ void main() {
       expect(before.freezeFrame?.speedKmh, closeTo(104, 1));
       expect(before.freezeFrame?.railPressureBar, closeTo(880, 1));
 
-      expect(await engine.clearDtcs(), isTrue);
+      expect(
+        await engine.clearDtcs(
+          clearAuthorization: ClearAuthorizationToken.issue(
+            parkedIgnitionOnConfirmed: true,
+            measuredRpm: 0,
+          ),
+        ),
+        isTrue,
+      );
 
       final after = await engine.performFullDiagnosticScan();
       expect(after.activeDtcs, isEmpty);

@@ -57,7 +57,7 @@ void main() {
         logger: logger,
         httpClient: MockClient((_) async => http.Response('{}', 200)),
       ),
-      simulatorChunkDelay: Duration.zero,
+      adapterPostResetDelay: Duration.zero,
       autoStartLivePolling: false,
     );
     await controller.initialize();

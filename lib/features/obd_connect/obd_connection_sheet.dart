@@ -6,14 +6,13 @@ import '../../core/logging/turkish_error_formatter.dart';
 import '../../core/widgets/obtik_brand_logo.dart';
 import '../../obd/models/obd_connection_type.dart';
 import '../../obd/models/obd_device.dart';
-import '../../obd/simulator/simulated_vehicle_profile.dart';
-import '../../obd/simulator/virtual_elm327_simulator.dart';
 import '../dtc/widgets/odx_import_sheet.dart';
 import '../legal/legal_disclaimer_dialog.dart';
 import 'adapter_capability_report_sheet.dart';
 import 'diagnostic_console_sheet.dart';
 
-/// OBD-II bağlantı kurulum penceresi.
+/// Gerçek OBD-II / DoIP donanım adaptörü bağlantı kurulum penceresi.
+/// Varsayılan bağlantı modeli Bluetooth Classic (SPP)'dir.
 /// Bağlantı başlatılmadan önce her zaman Sorumluluk Reddi kapısından geçer.
 class ObdConnectionSheet extends StatefulWidget {
   const ObdConnectionSheet({
@@ -55,13 +54,13 @@ class ObdConnectionSheet extends StatefulWidget {
 }
 
 class _ObdConnectionSheetState extends State<ObdConnectionSheet> {
-  ObdConnectionType _channelType = ObdConnectionType.virtualSimulator;
-  VehicleSimArchetype _simArchetype = VehicleSimArchetype.modernTurboDiesel;
-  SimAdapterScenario _simScenario = SimAdapterScenario.standard;
+  ObdConnectionType _channelType = ObdConnectionType.bluetoothClassic;
   List<ObdDevice> _devices = const [];
   bool _busy = false;
   bool _hasScanned = false;
   String? _errorMessage;
+  ObdDevice? _lastAttemptedDevice;
+
   final TextEditingController _wifiIpController =
       TextEditingController(text: '192.168.0.10');
   final TextEditingController _wifiPortController =
@@ -97,33 +96,6 @@ class _ObdConnectionSheetState extends State<ObdConnectionSheet> {
     }
   }
 
-  Future<void> _connectSimulator({SimAdapterScenario? scenarioOverride}) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _errorMessage = null;
-    });
-    final scenario = scenarioOverride ?? _simScenario;
-    final archetype = scenario == SimAdapterScenario.standard
-        ? _simArchetype
-        : VehicleSimArchetype.modernTurboDiesel;
-    try {
-      await widget.controller.connectWithSimulator(
-        archetype: archetype,
-        channelType: ObdConnectionType.bluetoothClassic,
-        adapterScenario: scenario,
-      );
-      if (mounted) Navigator.of(context).pop();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _errorMessage = TurkishErrorFormatter.format(e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  ObdDevice? _lastAttemptedDevice;
-
   Future<void> _connectDevice(ObdDevice device) async {
     if (_busy) return;
     setState(() {
@@ -145,6 +117,24 @@ class _ObdConnectionSheetState extends State<ObdConnectionSheet> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  IconData _channelIcon(ObdConnectionType type) => switch (type) {
+        ObdConnectionType.bluetoothClassic => Icons.bluetooth_rounded,
+        ObdConnectionType.ble => Icons.bluetooth_searching_rounded,
+        ObdConnectionType.wifi => Icons.wifi_rounded,
+        ObdConnectionType.doipEthernet => Icons.settings_ethernet_rounded,
+      };
+
+  String _channelGuidanceText(ObdConnectionType type) => switch (type) {
+        ObdConnectionType.bluetoothClassic =>
+          'Varsayılan bağlantı: Önce telefonunuzun Bluetooth ayarlarından ELM327 / STN adaptörünü eşleştirin, ardından tarayın.',
+        ObdConnectionType.ble =>
+          'BLE (Bluetooth 4.0/5.0) adaptörleri doğrudan uygulama içinden taranır; sistem Bluetooth ayarlarından klasik eşleştirme gerekmez.',
+        ObdConnectionType.wifi =>
+          'Telefonu adaptörün Wi-Fi ağına bağlayın (varsayılan adres: 192.168.0.10:35000).',
+        ObdConnectionType.doipEthernet =>
+          'ENET / DoIP Ethernet kablosunu bağlayıp kontağı açın (ISO 13400 UDP/TCP 13400).',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -230,6 +220,7 @@ class _ObdConnectionSheetState extends State<ObdConnectionSheet> {
               ],
               const SizedBox(height: 12),
               DropdownButtonFormField<ObdConnectionType>(
+                key: const Key('connection_type_dropdown'),
                 initialValue: _channelType,
                 isExpanded: true,
                 decoration: const InputDecoration(
@@ -267,208 +258,154 @@ class _ObdConnectionSheetState extends State<ObdConnectionSheet> {
                         }
                       },
               ),
-              const SizedBox(height: 12),
-              if (_channelType == ObdConnectionType.virtualSimulator) ...[
-                DropdownButtonFormField<VehicleSimArchetype>(
-                  initialValue: _simArchetype,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Test Araç Profili',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: VehicleSimArchetype.values
-                      .map(
-                        (a) => DropdownMenuItem(
-                          value: a,
-                          child: Text(
-                            a.labelTurkish,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: _busy
-                      ? null
-                      : (val) {
-                          if (val != null) setState(() => _simArchetype = val);
-                        },
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: ObtikTheme.surfaceElevated,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: ObtikTheme.borderSubtle),
                 ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<SimAdapterScenario>(
-                  key: const Key('sim_adapter_scenario_dropdown'),
-                  initialValue: _simScenario,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Adaptör & Protokol Test Senaryosu (A / B / C / D)',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: SimAdapterScenario.values
-                      .map(
-                        (s) => DropdownMenuItem(
-                          value: s,
-                          child: Text(
-                            s.labelTurkish,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: _busy
-                      ? null
-                      : (val) {
-                          if (val != null) setState(() => _simScenario = val);
-                        },
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ActionChip(
-                      key: const Key('quick_scenario_a_chip'),
-                      label: const Text('Senaryo A: PIC18 + PSA', style: TextStyle(fontSize: 11.5)),
-                      onPressed: _busy
-                          ? null
-                          : () => _connectSimulator(
-                                scenarioOverride: SimAdapterScenario.scenarioAPic18Psa,
-                              ),
+                    Icon(
+                      _channelIcon(_channelType),
+                      size: 18,
+                      color: ObtikTheme.electricCyan,
                     ),
-                    ActionChip(
-                      key: const Key('quick_scenario_b_chip'),
-                      label: const Text('Senaryo B: Klon v2.1', style: TextStyle(fontSize: 11.5)),
-                      onPressed: _busy
-                          ? null
-                          : () => _connectSimulator(
-                                scenarioOverride: SimAdapterScenario.scenarioBCloneV21,
-                              ),
-                    ),
-                    ActionChip(
-                      key: const Key('quick_scenario_c_chip'),
-                      label: const Text('Senaryo C: STN2120', style: TextStyle(fontSize: 11.5)),
-                      onPressed: _busy
-                          ? null
-                          : () => _connectSimulator(
-                                scenarioOverride: SimAdapterScenario.scenarioCStn2120,
-                              ),
-                    ),
-                    ActionChip(
-                      key: const Key('quick_scenario_d_chip'),
-                      label: const Text('Senaryo D: PSA KWP2000', style: TextStyle(fontSize: 11.5)),
-                      onPressed: _busy
-                          ? null
-                          : () => _connectSimulator(
-                                scenarioOverride: SimAdapterScenario.scenarioDPsaKwpCan,
-                              ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _channelGuidanceText(_channelType),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: ObtikTheme.textMuted,
+                          height: 1.35,
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    key: const Key('connect_simulator_button'),
-                    onPressed: _busy ? null : _connectSimulator,
-                    icon: const Icon(Icons.bolt_rounded),
-                    label: const Text('Sanal Adaptör ile Bağlan'),
-                  ),
-                ),
-              ] else ...[
-                if (_channelType == ObdConnectionType.wifi ||
-                    _channelType == ObdConnectionType.doipEthernet) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: TextField(
-                          key: const Key('wifi_ip_input'),
-                          controller: _wifiIpController,
-                          enabled: !_busy,
-                          decoration: InputDecoration(
-                            labelText: _channelType == ObdConnectionType.doipEthernet
-                                ? 'DoIP Geçit IP Adresi'
-                                : 'Wi-Fi IP Adresi',
-                            hintText: _channelType == ObdConnectionType.doipEthernet
-                                ? '169.254.0.1'
-                                : '192.168.0.10',
-                          ),
+              ),
+              const SizedBox(height: 12),
+              if (_channelType == ObdConnectionType.wifi ||
+                  _channelType == ObdConnectionType.doipEthernet) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextField(
+                        key: const Key('wifi_ip_input'),
+                        controller: _wifiIpController,
+                        enabled: !_busy,
+                        decoration: InputDecoration(
+                          labelText: _channelType == ObdConnectionType.doipEthernet
+                              ? 'DoIP Geçit IP Adresi'
+                              : 'Wi-Fi IP Adresi',
+                          hintText: _channelType == ObdConnectionType.doipEthernet
+                              ? '169.254.0.1'
+                              : '192.168.0.10',
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          key: const Key('wifi_port_input'),
-                          controller: _wifiPortController,
-                          enabled: !_busy,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: 'Port',
-                            hintText: _channelType == ObdConnectionType.doipEthernet
-                                ? '13400'
-                                : '35000',
-                          ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        key: const Key('wifi_port_input'),
+                        controller: _wifiPortController,
+                        enabled: !_busy,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: 'Port',
+                          hintText: _channelType == ObdConnectionType.doipEthernet
+                              ? '13400'
+                              : '35000',
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _scanDevices,
-                    icon: const Icon(Icons.search_rounded),
-                    label: Text(
-                      switch (_channelType) {
-                        ObdConnectionType.wifi => 'Wi-Fi Adaptörünü Hazırla',
-                        ObdConnectionType.doipEthernet =>
-                          'DoIP Araç Geçidi Ara (UDP 13400)',
-                        _ => 'Cihazları Tara',
-                      },
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                if (_devices.isEmpty && _hasScanned && !_busy)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: ObtikTheme.surfaceElevated,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: ObtikTheme.borderSubtle),
-                    ),
-                    child: Text(
-                      switch (_channelType) {
-                        ObdConnectionType.bluetoothClassic =>
-                          'Eşleşmiş cihaz bulunamadı. Lütfen önce telefonunuzun Bluetooth ayarlarından ELM327 adaptörünü eşleştirin.',
-                        ObdConnectionType.ble =>
-                          'Yakında BLE OBD-II adaptörü bulunamadı. Adaptörün takılı ve kontağın açık olduğundan emin olun; iOS ayarlarından klasik eşleştirme yapmayın.',
-                        ObdConnectionType.wifi =>
-                          'Wi-Fi OBD ağına bağlı olduğunuzdan emin olun (varsayılan 192.168.0.10:35000).',
-                        ObdConnectionType.doipEthernet =>
-                          'ENET / DoIP Ethernet adaptörünün bağlı ve aracın kontağının açık olduğundan emin olun (ISO 13400 UDP/TCP 13400).',
-                        ObdConnectionType.virtualSimulator => '',
-                      },
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: ObtikTheme.textMuted,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ..._devices.map(
-                  (d) => Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      title: Text(d.name),
-                      subtitle: Text(d.address),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: _busy ? null : () => _connectDevice(d),
-                    ),
-                  ),
-                ),
+                const SizedBox(height: 10),
               ],
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  key: const Key('scan_devices_button'),
+                  onPressed: _busy ? null : _scanDevices,
+                  icon: const Icon(Icons.search_rounded),
+                  label: Text(
+                    switch (_channelType) {
+                      ObdConnectionType.bluetoothClassic =>
+                        'Eşleşmiş Bluetooth Cihazlarını Tara',
+                      ObdConnectionType.ble => 'BLE Adaptörlerini Tara',
+                      ObdConnectionType.wifi => 'Wi-Fi Adaptörünü Hazırla',
+                      ObdConnectionType.doipEthernet =>
+                        'DoIP Araç Geçidi Ara (UDP 13400)',
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (_devices.isEmpty && _hasScanned && !_busy)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: ObtikTheme.surfaceElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: ObtikTheme.borderSubtle),
+                  ),
+                  child: Text(
+                    switch (_channelType) {
+                      ObdConnectionType.bluetoothClassic =>
+                        'Eşleşmiş cihaz bulunamadı. Lütfen önce telefonunuzun Bluetooth ayarlarından ELM327 adaptörünü eşleştirin.',
+                      ObdConnectionType.ble =>
+                        'Yakında BLE OBD-II adaptörü bulunamadı. Adaptörün takılı ve kontağın açık olduğundan emin olun; iOS ayarlarından klasik eşleştirme yapmayın.',
+                      ObdConnectionType.wifi =>
+                        'Wi-Fi OBD ağına bağlı olduğunuzdan emin olun (varsayılan 192.168.0.10:35000).',
+                      ObdConnectionType.doipEthernet =>
+                        'ENET / DoIP Ethernet adaptörünün bağlı ve aracın kontağının açık olduğundan emin olun (ISO 13400 UDP/TCP 13400).',
+                    },
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: ObtikTheme.textMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ..._devices.map(
+                (d) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: Icon(
+                      _channelIcon(d.connectionType),
+                      color: ObtikTheme.electricCyan,
+                    ),
+                    title: Text(
+                      d.name,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      d.isPaired ? '${d.address} • Eşleşmiş' : d.address,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    trailing: const Chip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(
+                        'Bağlan',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    onTap: _busy ? null : () => _connectDevice(d),
+                  ),
+                ),
+              ),
               if (_busy) ...[
                 const SizedBox(height: 12),
                 AnimatedBuilder(

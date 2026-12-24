@@ -12,9 +12,9 @@ import 'package:obtik/features/fuel/fuel_price_service.dart';
 import 'package:obtik/features/vehicles/models/vehicle_catalog_models.dart';
 import 'package:obtik/features/vehicles/vehicle_profile.dart';
 import 'package:obtik/obd/models/obd_connection_type.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../support/test_obd_transport_helper.dart';
 VehicleProfile _veh({
   required String id,
   required String make,
@@ -315,7 +315,7 @@ void main() {
           cooldown: Duration.zero,
           onPlayAlert: (id, _) async => audioHits.add(id),
         ),
-        simulatorChunkDelay: Duration.zero,
+        adapterPostResetDelay: Duration.zero,
         autoStartLivePolling: false,
       );
       await controller.initialize();
@@ -338,7 +338,8 @@ void main() {
           fuelType: FuelType.motorin,
         ),
       );
-      await controller.connectWithSimulator(
+      final sim = await connectTestObdDevice(
+        controller,
         archetype: VehicleSimArchetype.modernTurboDiesel,
         channelType: ObdConnectionType.ble,
         enableLivePhysicsJitter: false,
@@ -365,8 +366,8 @@ void main() {
       await controller.saveActiveDashboardLayout(permanent: false);
       expect(controller.activeDashboardLayout.isSessionOnlyOverride, isTrue);
 
-      // 110 °C simüle et -> Sesli ikaz tetiklenmeli!
-      controller.activeSimulator!.stepDrivePhysics(coolantTempC: 110.0);
+      // 110 °C sıcaklık testi -> Sesli ikaz tetiklenmeli!
+      sim.stepDrivePhysics(coolantTempC: 110.0);
       await controller.pollLiveSensorsOnce(elapsedOverride: Duration.zero);
       expect(audioHits, contains(sportCoolant.id));
 

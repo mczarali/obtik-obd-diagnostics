@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import '../models/dtc_code.dart';
-import '../models/obd_connection_type.dart';
-import '../models/obd_device.dart';
-import '../models/obd_protocol.dart';
-import '../transport/obd_transport.dart';
+import 'package:obtik/obd/models/dtc_code.dart';
+import 'package:obtik/obd/models/obd_connection_type.dart';
+import 'package:obtik/obd/models/obd_device.dart';
+import 'package:obtik/obd/models/obd_protocol.dart';
+import 'package:obtik/obd/transport/obd_transport.dart';
 import 'simulated_vehicle_profile.dart';
 
 /// Sanal ELM327 simülatöründe kullanıcıların sarı uyarı (⚠️) ve tutarlılık
@@ -289,7 +289,6 @@ class VirtualElm327Simulator implements ObdTransport {
       ObdConnectionType.bluetoothClassic => 7 + _random.nextInt(7),
       ObdConnectionType.wifi => encoded.length,
       ObdConnectionType.doipEthernet => encoded.length,
-      ObdConnectionType.virtualSimulator => 16,
     };
 
     var offset = 0;

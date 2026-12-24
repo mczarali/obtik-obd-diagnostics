@@ -413,7 +413,7 @@ void main() {
         logger: DiagnosticLogger(),
         obdEngine: engine,
         offlineDtcCatalog: catalog,
-        simulatorChunkDelay: Duration.zero,
+        adapterPostResetDelay: Duration.zero,
         autoStartLivePolling: false,
       );
       addTearDown(() async {

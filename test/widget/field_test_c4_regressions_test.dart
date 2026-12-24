@@ -20,8 +20,6 @@ import 'package:obtik/obd/models/ecu_scan_outcome.dart';
 import 'package:obtik/obd/models/obd_connection_type.dart';
 import 'package:obtik/obd/models/obd_device.dart';
 import 'package:obtik/obd/protocol/obd_protocol_engine.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
-import 'package:obtik/obd/simulator/virtual_elm327_simulator.dart';
 import 'package:obtik/obd/transport/obd_transport.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -257,7 +255,7 @@ void main() {
           ),
           logger: logger,
           obdEngine: engine,
-          simulatorChunkDelay: Duration.zero,
+          adapterPostResetDelay: Duration.zero,
           autoStartLivePolling: false,
         );
         final realTransport = RealC42009HdiTransport();
@@ -292,64 +290,39 @@ void main() {
         await controller.initialize();
         await controller.addVehicle(c4Vehicle2009);
 
-        // 1. Önce DEMO / Simülatör (Senaryo A: P1400-62, P0401, P0299, 0xD401) bağla
-        await controller.connectWithSimulator(
-          archetype: VehicleSimArchetype.modernTurboDiesel,
-          adapterScenario: SimAdapterScenario.scenarioAPic18Psa,
+        // 1. Uygulamada Demo / Simülatör modu yoktur; fiziksel bağlantı hatasında
+        // ekran temiz/çevrimdışı kalır ve sahte veri (P1400/P0401/P0299) ASLA üretilmez!
+        expect(
+          ObdConnectionType.values.map((e) => e.name),
+          isNot(contains('virtualSimulator')),
         );
-        // Simülatör ECU uyumsuzluk diyaloğu test navigasyonunu örtmesin
-        await controller.declineDetectedEcuSwitch();
-        expect(controller.isSimulatorActive, isTrue);
-
-        await tester.pumpWidget(
-          ObtikApp(controller: controller, showLaunchDisclaimer: false),
-        );
-        await tester.pumpAndSettle();
-
-        // Demo modunda Arıza Kodlarını Tara aç -> otomatik tarama + DEMO şeridi & AppBar rozeti!
-        await tester.tap(find.byKey(const Key('menu_scan_dtc')));
-        await tester.pumpAndSettle();
-        expect(controller.allServiceDtcs.any((d) => d.code == 'P1400'), isTrue);
-        expect(find.byKey(const Key('connection_source_badge')), findsOneWidget);
-        expect(find.textContaining('DEMO'), findsWidgets);
-        expect(find.byKey(const Key('demo_mode_warning_banner')), findsOneWidget);
-
-        await tester.pageBack();
-        await tester.pumpAndSettle();
-
-        // 2. Fiziksel bağlantı hatasında ASLA demoya dönülmez ve eski demo verisi anında temizlenir!
         try {
           await controller.connectPhysicalDevice(realBtDevice);
         } catch (_) {
           // Mock MethodChannel BT_DISABLED fırlatması beklenir.
         }
-        await tester.pump();
-        expect(controller.isSimulatorActive, isFalse);
         expect(controller.isConnected, isFalse);
         expect(controller.lastDtcReport, isNull);
         expect(controller.allServiceDtcs, isEmpty);
 
-        // 3. Şimdi GERÇEK ARAÇ (2009 Citroën C4 1.6 HDi) bağlantısına geç
+        // 2. Şimdi GERÇEK ARAÇ (2009 Citroën C4 1.6 HDi) bağlantısına geç
         await engine.connectAndInitialize(
           transport: realTransport,
           device: realBtDevice,
         );
-        await tester.pumpAndSettle();
-        // Gerçek araç bağlıyken demo geçmişi gerçek geçmişe karışmamalı!
-        expect(
-          controller.dtcHistory.where((h) => h.code == 'P1400'),
-          isEmpty,
-          reason: 'Demo/Simülatör taramaları gerçek araç geçmişine karışmamalıdır.',
+        await tester.pumpWidget(
+          ObtikApp(controller: controller, showLaunchDisclaimer: false),
         );
+        await tester.pumpAndSettle();
 
         // 3. Gerçek 2009 C4 1.6 HDi üzerinde Arıza Kodlarını Tara aç -> otomatik tarama!
         await tester.tap(find.byKey(const Key('menu_scan_dtc')));
         await tester.pumpAndSettle();
 
-        // AppBar'da "GERÇEK ARAÇ • BT" rozeti görünmeli ve demo uyarı şeridi OLMAMALI!
+        // AppBar'da "Bluetooth Classic (SPP)" rozeti görünmeli ve hiçbir demo şeridi OLMAMALI!
         expect(find.byKey(const Key('connection_source_badge')), findsOneWidget);
-        expect(find.textContaining('GERÇEK ARAÇ • BT'), findsOneWidget);
-        expect(find.byKey(const Key('demo_mode_warning_banner')), findsNothing);
+        expect(find.textContaining('Bluetooth Classic (SPP)'), findsOneWidget);
+        expect(find.textContaining('DEMO'), findsNothing);
 
         // Demo verileri (P1400 / P0401 / P0299 / 0xD401) ASLA görünmemeli!
         expect(find.byKey(const Key('dtc_card_P1400_active')), findsNothing);

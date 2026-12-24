@@ -133,7 +133,7 @@ class _VehicleWizardSheetState extends State<VehicleWizardSheet> {
     setState(() => _resolvingAutoEcu = true);
     final chosen = await widget.catalogService.resolveMostProbableTurkishEcu(
       variant,
-      simulatedDecisionDelay: widget.autoResolveDelay,
+      autoResolveDelay: widget.autoResolveDelay,
     );
     if (!mounted) return;
     setState(() => _resolvingAutoEcu = false);

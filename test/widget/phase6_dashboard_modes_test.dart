@@ -10,9 +10,9 @@ import 'package:obtik/features/dashboard/services/dashboard_alert_engine.dart';
 import 'package:obtik/features/fuel/fuel_price_service.dart';
 import 'package:obtik/features/vehicles/vehicle_profile.dart';
 import 'package:obtik/obd/models/obd_connection_type.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../support/test_obd_transport_helper.dart';
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
@@ -36,7 +36,7 @@ void main() {
         cooldown: Duration.zero,
         onPlayAlert: (id, _) async => audioAlerts.add(id),
       ),
-      simulatorChunkDelay: Duration.zero,
+      adapterPostResetDelay: Duration.zero,
       autoStartLivePolling: false,
     );
     await controller.initialize();
@@ -138,7 +138,8 @@ void main() {
         isActive: true,
       ),
     );
-    await controller.connectWithSimulator(
+    final sim = await connectTestObdDevice(
+      controller,
       archetype: VehicleSimArchetype.olderAtmosphericGasoline,
       channelType: ObdConnectionType.bluetoothClassic,
       enableLivePhysicsJitter: false,
@@ -190,19 +191,19 @@ void main() {
     await tester.pumpAndSettle();
 
     // Kademeli renk testi: 107°C -> Turuncu, 109°C -> Kırmızı, 110°C -> Sınır Aşıldı + Sesli İkaz!
-    controller.activeSimulator!.stepDrivePhysics(coolantTempC: 107.0);
+    sim.stepDrivePhysics(coolantTempC: 107.0);
     await controller.pollLiveSensorsOnce(elapsedOverride: Duration.zero);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('gauge_alert_orange_gauge_0105')), findsOneWidget);
     expect(audioAlerts, isEmpty);
 
-    controller.activeSimulator!.stepDrivePhysics(coolantTempC: 109.0);
+    sim.stepDrivePhysics(coolantTempC: 109.0);
     await controller.pollLiveSensorsOnce(elapsedOverride: Duration.zero);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('gauge_alert_red_gauge_0105')), findsOneWidget);
     expect(audioAlerts, isEmpty);
 
-    controller.activeSimulator!.stepDrivePhysics(coolantTempC: 110.0);
+    sim.stepDrivePhysics(coolantTempC: 110.0);
     await controller.pollLiveSensorsOnce(elapsedOverride: Duration.zero);
     await tester.pumpAndSettle();
     expect(
@@ -261,7 +262,7 @@ void main() {
         isActive: true,
       ),
     );
-    await controller.connectWithSimulator(
+    await connectTestObdDevice(controller, 
       archetype: VehicleSimArchetype.modernTurboDiesel,
       channelType: ObdConnectionType.wifi,
       enableLivePhysicsJitter: false,

@@ -57,8 +57,8 @@ class DoipObdTransport implements ObdTransport {
     _state = TransportConnectionState.error;
     if (!_stateController.isClosed) _stateController.add(_state);
     throw UnsupportedError(
-      'Web önizlemesinde ham DoIP (UDP/TCP 13400) Ethernet soketi desteklenmez. '
-      'Lütfen Sanal Adaptör senaryolarını veya Android/iOS uygulamasını kullanın.',
+      'Web ortamında ham DoIP (UDP/TCP 13400) Ethernet soketi desteklenmez. '
+      'Lütfen Android veya iOS Obtik uygulamasını kullanın.',
     );
   }
 

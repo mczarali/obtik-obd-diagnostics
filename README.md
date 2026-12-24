@@ -9,7 +9,7 @@
 Son kararlı imzalı Android sürümünü doğrudan GitHub Releases üzerinden indirebilirsiniz:
 
 - **Son Sürüm Sayfası:** https://github.com/mczarali/obtik-obd-diagnostics/releases/latest
-- **Doğrudan APK İndirme (v1.0.0):** https://github.com/mczarali/obtik-obd-diagnostics/releases/latest/download/obtik-v1.0.0.apk
+- **Doğrudan APK İndirme (v1.0.1):** https://github.com/mczarali/obtik-obd-diagnostics/releases/latest/download/obtik-v1.0.1.apk
 
 > Uygulama kurulduktan sonra her açılışta yeni sürüm kontrolünü arka planda yapar ve güncelleme yayınlandığında tarayıcıya yönlendirmeden doğrudan uygulama içinden (SHA-256 doğrulamalı) indirip kurabilir.
 
@@ -20,7 +20,7 @@ Son kararlı imzalı Android sürümünü doğrudan GitHub Releases üzerinden i
 - **Servis Düzeyinde Arıza Teşhisi:** Standart OBD-II (`03`/`07`/`0A`) + UDS `0x19` (`01`/`02`/`04`/`06`/`0A`/`15`, 3 baytlık DTC + SAE J2012-DA / GM Semptom FTB, 8-bit durum baytı, `19 04` Snapshot, `19 06` Extended Data, `NRC 0x78` bekleme, SGW/SFD `0x33/0x34/0x22` tanıma) + KWP2000 `0x17`/`0x18` geri düşüşü.
 - **Katı Marka Yalıtımlı Çoklu OEM Strateji Motoru (10 Profil + Evrensel Çekirdek):** PSA (Citroën/Peugeot/DS), Opel (GM/GMLAN vs. Stellantis iki-dönem ayrımı), Fiat/FCA (29-bit CAN), Ford (HS-CAN / MS-CAN), Honda/Acura (29-bit CAN), VAG, Renault/Dacia, Toyota/Lexus, Hyundai/Kia ve BMW/Mercedes-Benz (DoIP öncelikli).
 - **Adaptör Yetenek Testi (`AdapterCapabilityProfiler`):** Yalnızca `ATI` metnine güvenmeden salt-okunur ELM327 v1.0–v2.3 + STN komut matrisini ölçer (`stnGenuine`, `pic18FullCommandSet`, `restrictedClone`, `unstableOrIncompatible`).
-- **Bağlantı Kanalları:** Bluetooth Classic (SPP), Bluetooth Low Energy (BLE GATT `FFF0`/`FFE0` + MTU chunking), Wi-Fi TCP (`192.168.0.10:35000`), DoIP Ethernet (ISO 13400 UDP/TCP `13400`) ve yerleşik sanal ECU simülatörü.
+- **Bağlantı Kanalları:** Bluetooth Classic (SPP — varsayılan), Bluetooth Low Energy (BLE GATT `FFF0`/`FFE0` + MTU chunking), Wi-Fi TCP (`192.168.0.10:35000`) ve DoIP Ethernet (ISO 13400 UDP/TCP `13400`).
 - **Canlı Sensör Verileri, Sürüş Testi, Gösterge Modları ve Asistan:** Araca özel ideal değer aralıkları, kalıcı TL yakıt maliyeti sayacı, 3 modlu gösterge paneli (HUD aynalama dâhil), canlı sürüş testi kaydı ve çevrimdışı/çevrimiçi analiz asistanı.
 - **Çevrimdışı SQLite DTC/FTB Kataloğu & Güvenli ODX/PDX İçe Aktarma:** Arka plan `Isolate` içinde ZIP-bomb, path-traversal ve XXE korumalı `.odx`/`.pdx` çözümleyici; tanımı olmayan üretici baytlarında sıfır halüsinasyon (şeffaf ham hex).
 

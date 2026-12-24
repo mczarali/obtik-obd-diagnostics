@@ -17,7 +17,6 @@ import '../models/obd_state.dart';
 import '../models/pid_definition.dart';
 import '../models/pid_reading.dart';
 import '../models/readiness_status.dart';
-import '../simulator/virtual_elm327_simulator.dart';
 import '../transport/doip_obd_transport.dart';
 import '../transport/obd_transport.dart';
 import '../transport/session_recorder.dart';
@@ -222,8 +221,7 @@ class ObdProtocolEngine {
     required int epoch,
   }) async {
     final isBtClassicPhysical =
-        device.connectionType == ObdConnectionType.bluetoothClassic &&
-            _unwrapTransport(recordedTransport) is! VirtualElm327Simulator;
+        device.connectionType == ObdConnectionType.bluetoothClassic;
     final maxAttempts =
         isBtClassicPhysical ? initialBluetoothConnectAttempts.clamp(1, 4) : 1;
     final retryDelay = initialConnectRetryDelay ??
@@ -832,17 +830,9 @@ class ObdProtocolEngine {
   }
 
   /// Mod 04 göndererek arıza kodlarını ve arıza lambasını temizler.
-  /// Fiziksel/DoIP bağlantılarda doğrulanmış [ClearAuthorizationToken] zorunludur.
+  /// Doğrulanmış [ClearAuthorizationToken] her zaman zorunludur.
   Future<bool> clearDtcs({ClearAuthorizationToken? clearAuthorization}) async {
-    final rawTransport = _unwrapTransport(_transport);
-    final ClearAuthorizationToken? token = clearAuthorization ??
-        (rawTransport is VirtualElm327Simulator
-            ? ClearAuthorizationToken.issue(
-                parkedIgnitionOnConfirmed: true,
-                measuredRpm: 0,
-              )
-            : null);
-    final frame = await sendRawCommand('04', clearAuthorization: token);
+    final frame = await sendRawCommand('04', clearAuthorization: clearAuthorization);
     if (!frame.isSuccess) return false;
     final payloads = IsoTpReassembler.reassemble(frame.lines);
     return payloads.any((p) => p.bytes.isNotEmpty && p.bytes[0] == 0x44);

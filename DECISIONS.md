@@ -142,3 +142,9 @@
 ### D14 — Tam Marka Ayrıştırması (`Obtik` / `com.zaralioglu.obtik` / `Zaralıoğlu`) [ONAYLANDI]
 - Önceki tüm marka kalıntıları ve eski Git yazar bilgisi proje genelinden, kaynak koddan, paket adlarından (`package:obtik`, `com.zaralioglu.obtik`), veritabanı adından (`obtik_v1.db`), MethodChannel kanallarından (`com.zaralioglu.obtik/*`), eski varlıklardan ve Git geçmişinden sıfır kalıntı hedefiyle tamamen kaldırıldı.
 - Yerel ve GitHub Git kimliği `Zaralıoğlu <361524429+mczarali@users.noreply.github.com>` olarak ayarlandı.
+
+### D15 — Üretim Uygulamasından Demo/Simülatör ve Sanal ELM327’nin Tamamen Kaldırılması & Varsayılan Bluetooth Classic (SPP) (`v1.0.1`) [ONAYLANDI]
+- `lib/` üretim kodundan `VirtualElm327Simulator`, `SimulatedVehicleProfile`, `ObdConnectionType.virtualSimulator`, `main_web_preview.dart` ve tüm `DEMO / SİMÜLATÖR` / `Senaryo A–D` / sahte sensör-arıza arayüz ve akışları tamamen kaldırıldı.
+- `ObdConnectionType` yalnızca gerçek donanım bağlantı türlerini (`Bluetooth Classic (SPP)`, `BLE`, `Wi-Fi`, `DoIP Ethernet`) içerir; `ObdConnectionSheet` açılışta varsayılan olarak **`Bluetooth Classic (SPP)`** ile gelir.
+- Çevrimdışı otomatik testlerin kullandığı taşıma sahteleri yalnızca `test/support/` altına izole edildi ve üretim APK’sına hiçbir simülasyon/demo kodu veya verisi derlenmez (`zero_simulator_production_guard_test.dart` ile koruma altında).
+- `ObdProtocolEngine.clearDtcs` ve `DtcClearSafetyDialog` artık istisnasız tüm bağlantılarda fiziksel güvenlik onay kutusunu ve `RPM == 0` kontrolünü zorunlu kılar.

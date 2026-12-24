@@ -71,7 +71,7 @@ void main() {
       logger: logger,
       obdEngine: engine,
       liveAnalysisAssistantService: assistantService,
-      simulatorChunkDelay: Duration.zero,
+      adapterPostResetDelay: Duration.zero,
       autoStartLivePolling: true,
       livePollInterval: const Duration(milliseconds: 250),
     );

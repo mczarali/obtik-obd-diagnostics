@@ -10,9 +10,9 @@ import 'package:obtik/core/logging/diagnostic_logger.dart';
 import 'package:obtik/core/storage/local_database.dart';
 import 'package:obtik/features/fuel/fuel_price_service.dart';
 import 'package:obtik/features/vehicles/vehicle_profile.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../support/test_obd_transport_helper.dart';
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
@@ -32,7 +32,7 @@ void main() {
       database: db,
       secureConfig: secureConfig,
       logger: logger,
-      simulatorChunkDelay: Duration.zero,
+      adapterPostResetDelay: Duration.zero,
       fuelPriceService: FuelPriceService(
         database: db,
         logger: logger,
@@ -263,7 +263,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Simülatörle bağlan (CALID EDC17C60-96921401 -> Bosch EDC17C60 tespit edecek)
-    await controller.connectWithSimulator(
+    await connectTestObdDevice(controller, 
       archetype: VehicleSimArchetype.modernTurboDiesel,
     );
     await tester.pumpAndSettle();
@@ -317,7 +317,7 @@ void main() {
         isActive: true,
       ),
     );
-    await controller.connectWithSimulator(
+    await connectTestObdDevice(controller, 
       archetype: VehicleSimArchetype.modernTurboDiesel,
     );
     await tester.pumpAndSettle();

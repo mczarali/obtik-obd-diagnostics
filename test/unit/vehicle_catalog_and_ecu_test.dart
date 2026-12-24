@@ -49,7 +49,7 @@ void main() {
       final sw = Stopwatch()..start();
       final ecu = await catalog.resolveMostProbableTurkishEcu(
         fire14,
-        simulatedDecisionDelay: const Duration(milliseconds: 250),
+        autoResolveDelay: const Duration(milliseconds: 250),
       );
       sw.stop();
 

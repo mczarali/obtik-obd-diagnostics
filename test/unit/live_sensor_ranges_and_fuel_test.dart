@@ -12,10 +12,9 @@ import 'package:obtik/features/live_sensors/services/vehicle_sensor_range_servic
 import 'package:obtik/features/vehicles/models/vehicle_catalog_models.dart';
 import 'package:obtik/features/vehicles/vehicle_profile.dart';
 import 'package:obtik/obd/models/obd_connection_type.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
-import 'package:obtik/obd/simulator/virtual_elm327_simulator.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../support/test_obd_transport_helper.dart';
 VehicleProfile _makeVehicle({
   required String id,
   required String make,
@@ -378,7 +377,7 @@ void main() {
         database: db,
         secureConfig: secureConfig,
         logger: DiagnosticLogger(),
-        simulatorChunkDelay: Duration.zero,
+        adapterPostResetDelay: Duration.zero,
         livePollInterval: const Duration(milliseconds: 50),
       );
       await controller.initialize();
@@ -397,7 +396,8 @@ void main() {
         ),
       );
 
-      await controller.connectWithSimulator(
+      final sim = await connectTestObdDevice(
+        controller,
         archetype: VehicleSimArchetype.modernTurboDiesel,
         channelType: ObdConnectionType.wifi,
       );
@@ -411,7 +411,8 @@ void main() {
       expect(snap.instantFuelFlowLph, greaterThan(0));
       expect(controller.activeFuelLedger?.accumulatedTl ?? 0.0, greaterThan(startCost));
 
-      await controller.setSimulatorAnomalyMode(SimAnomalyMode.overheatCoolant);
+      sim.setAnomalyMode(SimAnomalyMode.overheatCoolant);
+      await controller.pollLiveSensorsOnce(elapsedOverride: Duration.zero);
       final anomalySnap = controller.liveTelemetrySnapshot;
       final coolantItem = anomalySnap.items.firstWhere(
         (e) => e.definition.commandHex == '0105',

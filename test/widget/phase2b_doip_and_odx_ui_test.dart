@@ -13,9 +13,9 @@ import 'package:obtik/features/fuel/fuel_price_service.dart';
 import 'package:obtik/features/obd_connect/obd_connection_sheet.dart';
 import 'package:obtik/features/vehicles/vehicle_profile.dart';
 import 'package:obtik/obd/models/obd_connection_type.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../support/test_obd_transport_helper.dart';
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
@@ -36,7 +36,7 @@ void main() {
         ),
       ),
       logger: DiagnosticLogger(),
-      simulatorChunkDelay: Duration.zero,
+      adapterPostResetDelay: Duration.zero,
     );
     await controller.initialize();
     return (controller, db);
@@ -108,7 +108,7 @@ void main() {
         isActive: true,
       ),
     );
-    await controller.connectWithSimulator(
+    await connectTestObdDevice(controller, 
       archetype: VehicleSimArchetype.modernTurboDiesel,
       channelType: ObdConnectionType.ble,
     );

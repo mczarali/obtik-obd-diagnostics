@@ -92,10 +92,10 @@ class VehicleCatalogService {
   /// "Bilmiyorum" seçildiğinde Türkiye pazarında en olası ECU'yu 2 sn içinde otomatik belirler.
   Future<EcuOption> resolveMostProbableTurkishEcu(
     CatalogEngineVariant variant, {
-    Duration simulatedDecisionDelay = const Duration(milliseconds: 450),
+    Duration autoResolveDelay = const Duration(milliseconds: 450),
   }) async {
-    if (simulatedDecisionDelay > Duration.zero) {
-      await Future<void>.delayed(simulatedDecisionDelay);
+    if (autoResolveDelay > Duration.zero) {
+      await Future<void>.delayed(autoResolveDelay);
     }
     return variant.mostProbableTurkishEcu;
   }

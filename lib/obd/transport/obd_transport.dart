@@ -2,7 +2,7 @@ import 'dart:async';
 
 import '../models/obd_device.dart';
 
-/// Fiziksel veya sanal taşıma kanalı durumu.
+/// Fiziksel taşıma kanalı bağlantı durumu.
 enum TransportConnectionState {
   disconnected,
   connecting,
@@ -10,7 +10,7 @@ enum TransportConnectionState {
   error,
 }
 
-/// Bluetooth Classic, BLE, Wi-Fi ve Sanal Simülatör için ortak bayt akışı arayüzü.
+/// Bluetooth Classic (SPP), BLE, Wi-Fi ve DoIP için ortak bayt akışı arayüzü.
 abstract interface class ObdTransport {
   Stream<List<int>> get rxBytes;
   Stream<TransportConnectionState> get stateStream;

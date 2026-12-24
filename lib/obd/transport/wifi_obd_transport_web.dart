@@ -28,8 +28,8 @@ class WifiObdTransport implements ObdTransport {
     _state = TransportConnectionState.error;
     if (!_stateController.isClosed) _stateController.add(_state);
     throw UnsupportedError(
-      'Web önizlemesinde doğrudan Wi-Fi TCP soketi desteklenmez. '
-      'Lütfen Sanal Adaptör (Senaryo A / B / C / D) veya Android/iOS uygulamasını kullanın.',
+      'Web ortamında doğrudan Wi-Fi TCP soketi desteklenmez. '
+      'Lütfen Android veya iOS Obtik uygulamasını kullanın.',
     );
   }
 

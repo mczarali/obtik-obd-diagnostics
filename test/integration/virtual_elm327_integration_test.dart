@@ -8,12 +8,12 @@ import 'package:obtik/obd/models/obd_connection_type.dart';
 import 'package:obtik/obd/models/obd_device.dart';
 import 'package:obtik/obd/models/obd_protocol.dart';
 import 'package:obtik/obd/models/obd_state.dart';
+import 'package:obtik/obd/protocol/diagnostic_security_guard.dart';
 import 'package:obtik/obd/protocol/obd_protocol_engine.dart';
 import 'package:obtik/obd/protocol/pid_decoder.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
-import 'package:obtik/obd/simulator/virtual_elm327_simulator.dart';
 import 'package:obtik/obd/transport/wifi_obd_transport.dart';
 
+import '../support/test_obd_transport_helper.dart';
 void main() {
   group('Sanal ELM327 Donanım Simülasyonu Entegrasyon Testleri', () {
     test('Modern Turbo Dizel • BLE 20-bayt MTU • Çoklu ECU + BUFFER FULL kurtarma + DTC silme',
@@ -61,7 +61,12 @@ void main() {
         contains('P0299'),
       );
 
-      final cleared = await engine.clearDtcs();
+      final cleared = await engine.clearDtcs(
+        clearAuthorization: ClearAuthorizationToken.issue(
+          parkedIgnitionOnConfirmed: true,
+          measuredRpm: 0,
+        ),
+      );
       expect(cleared, isTrue);
       expect(await engine.scanAllDtcs(), isEmpty);
 

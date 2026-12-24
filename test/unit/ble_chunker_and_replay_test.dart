@@ -5,12 +5,11 @@ import 'package:obtik/core/logging/diagnostic_logger.dart';
 import 'package:obtik/obd/models/obd_connection_type.dart';
 import 'package:obtik/obd/models/obd_device.dart';
 import 'package:obtik/obd/protocol/obd_protocol_engine.dart';
-import 'package:obtik/obd/simulator/simulated_vehicle_profile.dart';
-import 'package:obtik/obd/simulator/virtual_elm327_simulator.dart';
 import 'package:obtik/obd/transport/ble_chunker.dart';
 import 'package:obtik/obd/transport/replay_obd_transport.dart';
 import 'package:obtik/obd/transport/session_recorder.dart';
 
+import '../support/test_obd_transport_helper.dart';
 void main() {
   group('BleChunker — MTU 20B / 244B Sıralı Parçalama', () {
     test('MTU 23 (20B) ve MTU 512 (244B tavan) için komutu eksiksiz parçalar', () {
@@ -89,7 +88,7 @@ void main() {
           id: 'replay-1',
           name: 'JSONL Replay',
           address: 'replay://fixture',
-          connectionType: ObdConnectionType.virtualSimulator,
+          connectionType: ObdConnectionType.bluetoothClassic,
         ),
       );
       expect(replayIdentity.vin, 'VF7LC9HBXJS123456');

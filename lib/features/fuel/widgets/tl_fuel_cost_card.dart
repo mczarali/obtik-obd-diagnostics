@@ -80,12 +80,16 @@ class TlFuelCostCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    headerText,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      color: ObtikTheme.textMuted,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      headerText,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: ObtikTheme.textMuted,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),

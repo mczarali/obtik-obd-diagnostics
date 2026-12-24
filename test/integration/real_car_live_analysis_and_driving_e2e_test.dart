@@ -396,7 +396,7 @@ void main() {
         ),
         logger: DiagnosticLogger(),
         obdEngine: engine,
-        simulatorChunkDelay: Duration.zero,
+        adapterPostResetDelay: Duration.zero,
         autoStartLivePolling: false,
       );
       addTearDown(() async {
@@ -523,7 +523,7 @@ void main() {
         ),
         logger: DiagnosticLogger(),
         obdEngine: engine,
-        simulatorChunkDelay: Duration.zero,
+        adapterPostResetDelay: Duration.zero,
         autoStartLivePolling: false,
       );
       addTearDown(() async {

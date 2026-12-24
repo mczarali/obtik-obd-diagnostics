@@ -11,7 +11,10 @@ import 'package:obtik/core/logging/diagnostic_logger.dart';
 import 'package:obtik/core/storage/local_database.dart';
 import 'package:obtik/features/fuel/fuel_price_service.dart';
 import 'package:obtik/features/vehicles/vehicle_profile.dart';
+import 'package:obtik/obd/models/obd_connection_type.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../support/test_obd_transport_helper.dart';
 
 void main() {
   setUpAll(() {
@@ -88,13 +91,24 @@ void main() {
     expect(controller.isConnected, isFalse);
     expect(find.text('OBD Bağlantısı Kur'), findsOneWidget);
 
-    // Tekrar dene -> Kabul Et -> Sanal Adaptör ile Bağlan
+    // Tekrar dene -> Kabul Et -> Bağlantı sayfası Bluetooth Classic (SPP) varsayılanıyla açılır (Sanal/Demo YOK!)
     await tester.tap(find.byKey(const Key('home_obd_connect_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('disclaimer_accept_button')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('connect_simulator_button')));
+    expect(find.text('Bluetooth Classic (SPP)'), findsWidgets);
+    expect(find.textContaining('Sanal ELM327'), findsNothing);
+    expect(find.byKey(const Key('scan_devices_button')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('close_connection_sheet_button')));
+    await tester.pumpAndSettle();
+
+    // Test OBD taşıma katmanı üzerinden Bluetooth Classic bağlantısı kur
+    await connectTestObdDevice(
+      controller,
+      archetype: VehicleSimArchetype.modernTurboDiesel,
+      channelType: ObdConnectionType.bluetoothClassic,
+    );
     await tester.pumpAndSettle();
     expect(controller.isConnected, isTrue);
 

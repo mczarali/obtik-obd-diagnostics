@@ -140,7 +140,7 @@ void main() {
       ),
       appUpdateService: updateService,
       autoCheckUpdatesOnStartup: autoCheck,
-      simulatorChunkDelay: Duration.zero,
+      adapterPostResetDelay: Duration.zero,
       autoStartLivePolling: false,
     );
     await controller.initialize();

@@ -1,5 +1,5 @@
-import '../models/dtc_code.dart';
-import '../models/obd_protocol.dart';
+import 'package:obtik/obd/models/dtc_code.dart';
+import 'package:obtik/obd/models/obd_protocol.dart';
 
 /// Sanal ELM327 simülatörünün desteklediği fiziksel araç profilleri.
 enum VehicleSimArchetype {

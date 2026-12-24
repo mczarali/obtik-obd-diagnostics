@@ -50,10 +50,9 @@ import '../obd/protocol/oem_protocol_profile.dart';
 import '../obd/protocol/pid_decoder.dart';
 import '../obd/protocol/scan_cancellation_token.dart';
 import '../obd/protocol/service_diagnostics_engine.dart';
-import '../obd/simulator/simulated_vehicle_profile.dart';
-import '../obd/simulator/virtual_elm327_simulator.dart';
 import '../obd/transport/doip_codec.dart';
 import '../obd/transport/doip_obd_transport.dart';
+import '../obd/transport/obd_transport.dart';
 import '../obd/transport/platform_obd_transport.dart';
 import '../obd/transport/session_recorder.dart';
 import '../obd/transport/wifi_obd_transport.dart';
@@ -84,7 +83,7 @@ class ObtikController extends ChangeNotifier {
     DrivingTestController? drivingTestController,
     LiveAnalysisAssistantService? liveAnalysisAssistantService,
     AppUpdateService? appUpdateService,
-    this.simulatorChunkDelay = const Duration(milliseconds: 2),
+    this.adapterPostResetDelay = const Duration(milliseconds: 1000),
     this.livePollInterval = const Duration(milliseconds: 700),
     this.autoStartLivePolling = true,
     this.autoCheckUpdatesOnStartup = false,
@@ -105,9 +104,7 @@ class ObtikController extends ChangeNotifier {
         adapterCapabilityProfiler = adapterCapabilityProfiler ??
             AdapterCapabilityProfiler(
               cache: SqliteAdapterProfileCache(database),
-              postResetDelay: simulatorChunkDelay == Duration.zero
-                  ? Duration.zero
-                  : const Duration(milliseconds: 1000),
+              postResetDelay: adapterPostResetDelay,
             ),
         dashboardLayoutService =
             dashboardLayoutService ?? const DashboardLayoutService(),
@@ -159,7 +156,7 @@ class ObtikController extends ChangeNotifier {
   late final LiveAnalysisAssistantService liveAnalysisAssistant;
   late final LiveSensorsPollingController liveSensors;
   late final AppUpdateService appUpdateService;
-  final Duration simulatorChunkDelay;
+  final Duration adapterPostResetDelay;
   final Duration livePollInterval;
   final bool autoStartLivePolling;
   final bool autoCheckUpdatesOnStartup;
@@ -181,7 +178,8 @@ class ObtikController extends ChangeNotifier {
       hasAvailableUpdate && !_updateBannerDismissed;
 
   StreamSubscription<ObdStatusSnapshot>? _obdStatusSub;
-  VirtualElm327Simulator? _activeSimulator;
+  ObdTransport? _injectedTransport;
+  VoidCallback? _onBeforeLiveTick;
   PlatformObdTransport? _platformTransport;
   WifiObdTransport? _wifiTransport;
   DoipObdTransport? _doipTransport;
@@ -436,20 +434,17 @@ class ObtikController extends ChangeNotifier {
     }
   }
   bool get isLivePolling => liveSensors.isPolling;
-  bool get isSimulatorActive => _activeSimulator != null && isConnected;
-  bool get isRealVehicleConnected => isConnected && !isSimulatorActive;
 
-  /// Üst çubuk ve ekranlarda gerçek araç ile Demo/Simülatör kaynağını net ayıran rozet metni.
+  /// Üst çubuk ve ekranlarda aktif fiziksel bağlantı türünü gösteren rozet metni.
   String get connectionSourceBadgeLabel {
     if (!isConnected) return 'Çevrimdışı';
-    if (isSimulatorActive) return 'DEMO / SİMÜLATÖR';
     final type = obdEngine.activeDevice?.connectionType;
     return switch (type) {
-      ObdConnectionType.bluetoothClassic => 'GERÇEK ARAÇ • BT',
-      ObdConnectionType.ble => 'GERÇEK ARAÇ • BLE',
-      ObdConnectionType.wifi => 'GERÇEK ARAÇ • Wi-Fi',
-      ObdConnectionType.doipEthernet => 'GERÇEK ARAÇ • DoIP',
-      _ => 'GERÇEK ARAÇ',
+      ObdConnectionType.bluetoothClassic => 'Bluetooth Classic (SPP)',
+      ObdConnectionType.ble => 'Bluetooth BLE',
+      ObdConnectionType.wifi => 'Wi-Fi OBD',
+      ObdConnectionType.doipEthernet => 'DoIP Ethernet',
+      null => 'Bağlı',
     };
   }
 
@@ -470,7 +465,6 @@ class ObtikController extends ChangeNotifier {
       );
 
   /// Önceki taramanın tüm DTC, ECU durum rozeti, snapshot ve canlı sensör önbelleğini sıfırlar.
-  /// Gerçek araç <-> Demo geçişlerinde çapraz veri sızıntısını kesin engeller.
   void clearScanState({bool clearLive = true, bool notify = false}) {
     _lastDtcReport = null;
     _lastDtcActionMessage = null;
@@ -487,20 +481,6 @@ class ObtikController extends ChangeNotifier {
     }
   }
 
-  VirtualElm327Simulator? get activeSimulator => _activeSimulator;
-  SimAdapterScenario get activeSimulatorScenario =>
-      _activeSimulator?.adapterScenario ?? SimAdapterScenario.standard;
-  bool get requireStrictClearSafetyOnSimulator =>
-      _activeSimulator != null &&
-      _activeSimulator!.adapterScenario != SimAdapterScenario.standard;
-
-  /// Önizleme/simülatör modunda motor devrini (0 RPM kontak açık <-> 850 RPM çalışıyor) ayarlar.
-  void setSimulatorEngineRpm(double rpm) {
-    _activeSimulator?.stepDrivePhysics(rpm: rpm, speedKmh: rpm > 0 ? 0 : 0);
-    notifyListeners();
-  }
-  SimAnomalyMode get simulatorAnomalyMode =>
-      _activeSimulator?.anomalyMode ?? SimAnomalyMode.none;
   DashboardMode get activeDashboardMode => _activeDashboardMode;
   EcoScoreEvaluation? get lastEcoEvaluation => _lastEcoEvaluation;
   double get latestGForce => ecoDrivingScorer.latestGForce;
@@ -856,10 +836,10 @@ class ObtikController extends ChangeNotifier {
       _dtcHistory = const [];
       return;
     }
-    // Demo/simülatör taramaları gerçek araç geçmişine karışmaz; aktif moda göre filtrelenir.
+    // Yalnızca gerçek araç arıza geçmişini yükle.
     _dtcHistory = await database.listVehicleDtcHistory(
       active.id,
-      isSimulated: isSimulatorActive,
+      isSimulated: false,
     );
   }
 
@@ -957,7 +937,7 @@ class ObtikController extends ChangeNotifier {
         speedKmh: speedKmh,
         fuelFlowLitersPerHour: fuelFlowLph,
       ),
-      onBeforeTick: () => _activeSimulator?.advanceLivePhysicsTick(),
+      onBeforeTick: () => _onBeforeLiveTick?.call(),
       onUpdated: _handleLiveTelemetryTickUpdated,
     );
     notifyListeners();
@@ -1422,7 +1402,7 @@ class ObtikController extends ChangeNotifier {
   }) async {
     if (!isConnected) return null;
     await _ensureFunctionalObdFiltersRestored();
-    _activeSimulator?.advanceLivePhysicsTick();
+    _onBeforeLiveTick?.call();
     final snap = await liveSensors.pollOnce(
       vehicle: activeVehicle,
       specs: activeVehicleSpecs,
@@ -1439,16 +1419,6 @@ class ObtikController extends ChangeNotifier {
     }
     notifyListeners();
     return snap;
-  }
-
-  /// Simülatör bağlıyken sarı uyarı (⚠️) test senaryolarını tetikler.
-  Future<void> setSimulatorAnomalyMode(SimAnomalyMode mode) async {
-    _activeSimulator?.setAnomalyMode(mode);
-    if (isConnected && !liveSensors.isPollInFlight) {
-      await pollLiveSensorsOnce(elapsedOverride: Duration.zero);
-    } else {
-      notifyListeners();
-    }
   }
 
   /// Aktif aracı değiştirir ve ona ait kalıcı TL sayacını yükler.
@@ -1756,7 +1726,7 @@ class ObtikController extends ChangeNotifier {
           protocolSourceByCode: protoMap,
           ecuAddressByCode: ecuMap,
           extendedDataJsonByCode: extMap,
-          isSimulated: isSimulatorActive,
+          isSimulated: false,
         );
         await _reloadActiveDtcHistory();
       }
@@ -1805,8 +1775,7 @@ class ObtikController extends ChangeNotifier {
     notifyListeners();
     try {
       _needsFunctionalFilterRestore = true;
-      final checkRpm = enforceEngineOffCheck ??
-          (!isSimulatorActive || requireStrictClearSafetyOnSimulator);
+      final checkRpm = enforceEngineOffCheck ?? true;
       double? measuredRpm;
       if (checkRpm) {
         final rpmReading = await obdEngine.queryPid(PidDecoder.standardPids['010C']!);
@@ -1856,7 +1825,7 @@ class ObtikController extends ChangeNotifier {
       if (active != null && rejectedCount == 0) {
         await database.markVehicleDtcsCleared(
           active.id,
-          isSimulated: isSimulatorActive,
+          isSimulated: false,
         );
       }
       final verifyReport = await obdEngine.performFullDiagnosticScan();
@@ -2051,61 +2020,28 @@ class ObtikController extends ChangeNotifier {
         verification.hasBetterMatch ? verification : null;
   }
 
-  /// Sanal ELM327 Simülatörü veya gerçek Bluetooth/Wi-Fi üzerinden OBD bağlantısı kurar.
-  Future<void> connectWithSimulator({
-    required VehicleSimArchetype archetype,
-    ObdConnectionType channelType = ObdConnectionType.bluetoothClassic,
-    bool enableLivePhysicsJitter = true,
-    SimAdapterScenario adapterScenario = SimAdapterScenario.standard,
+  /// Dışarıdan sağlanan bir [ObdTransport] kanalıyla OBD bağlantısı kurar
+  /// (gerçek ağ/donanım köprüleri ve çevrimdışı otomatik test enjeksiyonu için).
+  Future<EcuIdentity> connectWithTransport({
+    required ObdTransport transport,
+    required ObdDevice device,
+    VoidCallback? onBeforeLiveTick,
+    bool runCapabilityProfile = false,
   }) async {
-    await _activeSimulator?.dispose();
-    _activeSimulator = null;
+    await _injectedTransport?.dispose();
+    _injectedTransport = transport;
+    _onBeforeLiveTick = onBeforeLiveTick;
     clearScanState();
     _activeAdapterCapabilityProfile = null;
     obdEngine.setAdapterCapabilityProfile(null);
-    final simProfile = switch (archetype) {
-      VehicleSimArchetype.olderAtmosphericGasoline =>
-        SimulatedVehicleProfile.olderAtmospheric(),
-      VehicleSimArchetype.modernTurboDiesel =>
-        SimulatedVehicleProfile.modernTurboDiesel(),
-      VehicleSimArchetype.lpgConvertedGasoline =>
-        SimulatedVehicleProfile.lpgConverted(),
-      VehicleSimArchetype.unstableMidDrive =>
-        SimulatedVehicleProfile.unstableConnection(),
-    };
-    if (adapterScenario != SimAdapterScenario.standard) {
-      // Gerçekçi kontak açık / motor kapalı veya seçili test başlangıcı
-      simProfile.baseRpm = 0;
-      simProfile.baseSpeedKmh = 0;
-    }
-    final sim = VirtualElm327Simulator(
-      profile: simProfile,
-      simulatedChannelType: channelType,
-      connectDelay: simulatorChunkDelay,
-      chunkDelay: simulatorChunkDelay,
-      enableLivePhysicsJitter: enableLivePhysicsJitter,
-      adapterScenario: adapterScenario,
-    );
-    _activeSimulator = sim;
 
     final identity = await obdEngine.connectAndInitialize(
-      transport: sim,
-      device: ObdDevice(
-        id: 'sim-${archetype.name}-${adapterScenario.name}',
-        name: adapterScenario == SimAdapterScenario.standard
-            ? 'Sanal ELM327 (${channelType.labelTurkish})'
-            : adapterScenario.labelTurkish,
-        address: 'SIM:${adapterScenario.name.toUpperCase()}',
-        connectionType: channelType,
-      ),
+      transport: transport,
+      device: device,
     );
-    if (adapterScenario != SimAdapterScenario.standard) {
-      final fastProfiler = AdapterCapabilityProfiler(
-        cache: SqliteAdapterProfileCache(database),
-        postResetDelay: Duration.zero,
-      );
-      final profile = await fastProfiler.runFullCapabilityTest(
-        adapterKey: 'SIM:${adapterScenario.name.toUpperCase()}',
+    if (runCapabilityProfile) {
+      final profile = await adapterCapabilityProfiler.runFullCapabilityTest(
+        adapterKey: device.address,
         sendCommand: (cmd) => obdEngine.sendRawCommand(cmd),
       );
       _activeAdapterCapabilityProfile = profile;
@@ -2115,6 +2051,7 @@ class ObtikController extends ChangeNotifier {
     await _reloadActiveDtcHistory();
     await reloadDashboardLayouts(preserveSessionOverrides: true);
     notifyListeners();
+    return identity;
   }
 
   Future<void> connectPhysicalDevice(ObdDevice device) async {
@@ -2122,10 +2059,9 @@ class ObtikController extends ChangeNotifier {
       throw StateError('OBD bağlantısı zaten kuruluyor, lütfen bekleyin.');
     }
     _isPhysicalConnectInFlight = true;
-    // KESİN YALITIM: Fiziksel bağlantı seçildiğinde önceki Demo/Simülatör oturumu ve
-    // tüm tarama/DTC/canlı önbelleği anında temizlenir; asla demoya geri düşülmez!
-    await _activeSimulator?.dispose();
-    _activeSimulator = null;
+    await _injectedTransport?.dispose();
+    _injectedTransport = null;
+    _onBeforeLiveTick = null;
     clearScanState();
     _activeAdapterCapabilityProfile = null;
     obdEngine.setAdapterCapabilityProfile(null);
@@ -2259,8 +2195,9 @@ class ObtikController extends ChangeNotifier {
     liveSensors.stop(clearSnapshot: false);
     drivingTest.handleConnectionDropped('Kullanıcı bağlantıyı kesti');
     _wasEngineRunning = false;
-    await _activeSimulator?.dispose();
-    _activeSimulator = null;
+    await _injectedTransport?.dispose();
+    _injectedTransport = null;
+    _onBeforeLiveTick = null;
     clearScanState();
     _activeAdapterCapabilityProfile = null;
     obdEngine.setAdapterCapabilityProfile(null);
@@ -2279,7 +2216,9 @@ class ObtikController extends ChangeNotifier {
     liveSensors.dispose();
     _obdStatusSub?.cancel();
     obdEngine.dispose();
-    _activeSimulator?.dispose();
+    _injectedTransport?.dispose();
+    _injectedTransport = null;
+    _onBeforeLiveTick = null;
     _platformTransport?.dispose();
     _wifiTransport?.dispose();
     _doipTransport?.dispose();

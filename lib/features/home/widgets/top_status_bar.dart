@@ -48,8 +48,8 @@ class _TopStatusBarState extends State<TopStatusBar> {
                 borderRadius: BorderRadius.circular(14),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
+                    horizontal: 8,
+                    vertical: 7,
                   ),
                   decoration: BoxDecoration(
                     color: ObtikTheme.surfaceCard,
@@ -61,7 +61,7 @@ class _TopStatusBarState extends State<TopStatusBar> {
                     children: [
                       const Icon(
                         Icons.tune_rounded,
-                        size: 18,
+                        size: 17,
                         color: ObtikTheme.electricCyan,
                       ),
                       const SizedBox(width: 6),
@@ -72,6 +72,7 @@ class _TopStatusBarState extends State<TopStatusBar> {
                           children: [
                             const Text(
                               'Ayarlar',
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 11.5,
@@ -79,12 +80,16 @@ class _TopStatusBarState extends State<TopStatusBar> {
                                 color: ObtikTheme.textPrimary,
                               ),
                             ),
-                            Text(
-                              'B:${prices.benzinTl.toStringAsFixed(2)} • M:${prices.motorinTl.toStringAsFixed(2)} • L:${prices.lpgTl.toStringAsFixed(2)} ₺',
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: ObtikTheme.textMuted,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'B:${prices.benzinTl.toStringAsFixed(2)} • M:${prices.motorinTl.toStringAsFixed(2)} • L:${prices.lpgTl.toStringAsFixed(2)} ₺',
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontSize: 9.8,
+                                  color: ObtikTheme.textMuted,
+                                ),
                               ),
                             ),
                           ],
