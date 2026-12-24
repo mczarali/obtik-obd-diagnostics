@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CATALOG F-DX-VERSION="2.2.0">
+  <SHORT-NAME>PSA_SAMPLE_PDX</SHORT-NAME>
+  <ABLOCKS>
+    <ABLOCK>
+      <SHORT-NAME>PSA_EDC17_DLC</SHORT-NAME>
+      <CATEGORY>ODX-DATA</CATEGORY>
+      <FILES>
+        <FILE>psa_edc17_sample.odx-d</FILE>
+      </FILES>
+    </ABLOCK>
+  </ABLOCKS>
+</CATALOG>

@@ -1,0 +1,64 @@
+{
+  "sourceFile": "psa_edc17_sample.pdx",
+  "dtcCount": 4,
+  "didCount": 3,
+  "dtcs": [
+    {
+      "ecu": "PSA_EDC17C60",
+      "shortName": "DTC_P0401_62",
+      "troubleCodeHex": "040162",
+      "displayCode": "P0401-62",
+      "text": "EGR Hava Akışı Yetersiz — Sinyal Karşılaştırma Hatası (ODX)"
+    },
+    {
+      "ecu": "PSA_EDC17C60",
+      "shortName": "DTC_P1400_14",
+      "troubleCodeHex": "140014",
+      "displayCode": "P1400-14",
+      "text": "DPF Fark Basınç Sensörü — Kısa Devre Toprağa veya Açık Devre (ODX)"
+    },
+    {
+      "ecu": "PSA_EDC17C60",
+      "shortName": "DTC_B1003_11",
+      "troubleCodeHex": "900311",
+      "displayCode": "B1003-11",
+      "text": "BSI Güvenli Konfigürasyon Eksik — Kısa Devre Şase (ODX)"
+    },
+    {
+      "ecu": "PSA_EDC17C60",
+      "shortName": "DTC_U1F00_87",
+      "troubleCodeHex": "DF0087",
+      "displayCode": "U1F00-87",
+      "text": "CAN Ağı Hata Kaydedilmemiş — Eksik Mesaj (ODX)"
+    }
+  ],
+  "dids": [
+    {
+      "ecu": "PSA_EDC17C60",
+      "shortName": "Coolant_Temp_F405",
+      "longName": "Soğutma Suyu Sıcaklığı",
+      "unit": "°C",
+      "bitLength": 8,
+      "scale": 1.0,
+      "offset": -40.0
+    },
+    {
+      "ecu": "PSA_EDC17C60",
+      "shortName": "DPF_Soot_Mass_D401",
+      "longName": "DPF Kurum Kütlesi (OEM DID D401)",
+      "unit": "g",
+      "bitLength": 16,
+      "scale": 0.1,
+      "offset": 0.0
+    },
+    {
+      "ecu": "PSA_EDC17C60",
+      "shortName": "Engine_Speed_F40C",
+      "longName": "Motor Devri (RPM)",
+      "unit": "RPM",
+      "bitLength": 16,
+      "scale": 0.25,
+      "offset": 0.0
+    }
+  ]
+}

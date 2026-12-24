@@ -1,0 +1,41 @@
+{"ts_ms":1798094139397,"dir":"EVENT","raw":"CONNECT: OBDII (00:10:CC:4F:36:03)","transport":"bluetoothClassic"}
+{"ts_ms":1798094139989,"dir":"EVENT","raw":"CONNECT: OBDII (00:10:CC:4F:36:03)","transport":"bluetoothClassic"}
+{"ts_ms":1798094141893,"dir":"EVENT","raw":"CONNECT: OBDII (00:10:CC:4F:36:03)","transport":"bluetoothClassic"}
+{"ts_ms":1798094141986,"dir":"TX","raw":"ATZ","transport":"bluetoothClassic"}
+{"ts_ms":1798094142183,"dir":"RX","raw":"ATZ\r\r\rELM327 v2.1\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142187,"dir":"TX","raw":"ATI","transport":"bluetoothClassic"}
+{"ts_ms":1798094142296,"dir":"RX","raw":"ATI\rELM327 v2.1\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142297,"dir":"TX","raw":"AT@1","transport":"bluetoothClassic"}
+{"ts_ms":1798094142356,"dir":"RX","raw":"AT@1\rOBDII to RS232 Interpreter\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142358,"dir":"TX","raw":"ATE0","transport":"bluetoothClassic"}
+{"ts_ms":1798094142448,"dir":"RX","raw":"ATE0\rOK\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142448,"dir":"TX","raw":"ATL0","transport":"bluetoothClassic"}
+{"ts_ms":1798094142489,"dir":"RX","raw":"OK\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142489,"dir":"TX","raw":"ATS0","transport":"bluetoothClassic"}
+{"ts_ms":1798094142556,"dir":"RX","raw":"OK\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142556,"dir":"TX","raw":"ATH1","transport":"bluetoothClassic"}
+{"ts_ms":1798094142607,"dir":"RX","raw":"OK\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142607,"dir":"TX","raw":"ATAL","transport":"bluetoothClassic"}
+{"ts_ms":1798094142691,"dir":"RX","raw":"OK\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142691,"dir":"TX","raw":"ATCFC1","transport":"bluetoothClassic"}
+{"ts_ms":1798094142767,"dir":"RX","raw":"OK\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142768,"dir":"TX","raw":"ATAT1","transport":"bluetoothClassic"}
+{"ts_ms":1798094142946,"dir":"RX","raw":"OK\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094142946,"dir":"TX","raw":"ATSP0","transport":"bluetoothClassic"}
+{"ts_ms":1798094143058,"dir":"RX","raw":"OK\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094143063,"dir":"TX","raw":"0100","transport":"bluetoothClassic"}
+{"ts_ms":1798094143543,"dir":"RX","raw":"SEARCHING...\r7E906410080000011\r7E8064100983B4011\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094143569,"dir":"TX","raw":"0120","transport":"bluetoothClassic"}
+{"ts_ms":1798094143745,"dir":"RX","raw":"7E906412000000000\r7E8064120A0000000\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094143746,"dir":"TX","raw":"ATDPN","transport":"bluetoothClassic"}
+{"ts_ms":1798094143841,"dir":"RX","raw":"A6\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094143843,"dir":"TX","raw":"ATRV","transport":"bluetoothClassic"}
+{"ts_ms":1798094143954,"dir":"RX","raw":"13.9V\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094143959,"dir":"TX","raw":"0902","transport":"bluetoothClassic"}
+{"ts_ms":1798094144113,"dir":"RX","raw":"7E8037F0912\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094144115,"dir":"TX","raw":"0904","transport":"bluetoothClassic"}
+{"ts_ms":1798094144361,"dir":"RX","raw":"7E91013490401490401\r7E92139363538333839\r7E92238393900000000\r7E81013490401393636\r7E82135303834303939\r7E82200000000000000\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094144364,"dir":"TX","raw":"0906","transport":"bluetoothClassic"}
+{"ts_ms":1798094144512,"dir":"RX","raw":"7E90549060114DE\r7E8037F0912\r\r>","transport":"bluetoothClassic"}
+{"ts_ms":1798094144516,"dir":"TX","raw":"090A","transport":"bluetoothClassic"}
+{"ts_ms":1798094144677,"dir":"RX","raw":"7E8037F0912\r\r>","transport":"bluetoothClassic"}

@@ -1,0 +1,44 @@
+rules:
+  - id: obtik-forbidden-uds-write-sid-string
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Yasakli UDS yazma/kodlama/flash/reset SID gonderimi tespit edildi
+      (0x11 ECUReset, 0x2E WriteDID, 0x2F IOControl, 0x31 RoutineControl,
+      0x34/0x36/0x37 Flash, 0x3D WriteMemory). Yalnizca salt-okunur servisler
+      ve cift onayli 0x04/0x14 izinlidir.
+    paths:
+      include:
+        - "lib/**"
+        - "android/app/src/main/**"
+        - "ios/Runner/**"
+      exclude:
+        - "lib/obd/protocol/diagnostic_security_guard.dart"
+    pattern-regex: '(?:sendRawCommand|sendUdsRequest|sendUds|sendCommand|writeCommand|executeRaw|writeBytes|txHex)\s*\([^)]*?[''"](?:11|2[EFef]|31|34|36|37|3[Dd])(?:\s*[0-9A-Fa-f]{2})*[''"]'
+
+  - id: obtik-forbidden-uds-write-sid-bytes
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Yasakli UDS yazma/kodlama/flash/reset SID bayt dizisi gonderimi tespit edildi.
+    paths:
+      include:
+        - "lib/**"
+        - "android/app/src/main/**"
+        - "ios/Runner/**"
+      exclude:
+        - "lib/obd/protocol/diagnostic_security_guard.dart"
+    pattern-regex: '(?:sendRawCommand|sendUdsRequest|sendUds|writeBytes|sendDiagnosticMessage)\s*\([^)]*?\[\s*0[xX](?:11|2[EFef]|31|34|36|37|3[Dd])\b'
+
+  - id: obtik-forbidden-adapter-eeprom-write
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Adaptor EEPROM degistiren ATPP yazma komutu (ATPP xx SV yy / ON / OFF)
+      uretim kodunda kesinlikle yasaktir. Yalnizca salt-okunur ATPPS izinlidir.
+    paths:
+      include:
+        - "lib/**"
+        - "android/app/src/main/**"
+        - "ios/Runner/**"
+    pattern-regex: '\bAT\s*PP\s*[0-9A-Fa-f]{2}\s*(?:SV\s*[0-9A-Fa-f]{2}|ON|OFF)\b'

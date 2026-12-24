@@ -1,0 +1,17 @@
+[project]
+name = "obtik-diag-harness"
+version = "0.1.0"
+description = "Isolated OS-independent virtual ECU, ISO-TP/UDS, ODX, and security verification environment for Obtik"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "ELM327-emulator>=3.0.0",
+    "python-can>=4.4.0",
+    "udsoncan>=1.23.0",
+    "can-isotp>=2.0.5",
+    "odxtools>=10.0.0",
+]
+
+[dependency-groups]
+security = [
+    "semgrep>=1.90.0",
+]

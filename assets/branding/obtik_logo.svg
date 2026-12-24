@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="47%" r="68%">
+      <stop offset="0%" stop-color="#15273A"/>
+      <stop offset="100%" stop-color="#0B1218"/>
+    </radialGradient>
+    <linearGradient id="obtikGrad" x1="12%" y1="88%" x2="88%" y2="12%">
+      <stop offset="0%" stop-color="#00E5A0"/>
+      <stop offset="50%" stop-color="#00D9C6"/>
+      <stop offset="100%" stop-color="#00C8FF"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Koyu otomotiv kokpit zemini -->
+  <rect width="1024" height="1024" rx="224" fill="url(#bgGrad)"/>
+  <circle cx="512" cy="512" r="425" fill="none" stroke="#00D9C6" stroke-opacity="0.14" stroke-width="3"/>
+
+  <!-- Üst ve alt ECU devre terminalleri -->
+  <g fill="url(#obtikGrad)">
+    <rect x="416" y="148" width="26" height="44" rx="9"/>
+    <rect x="499" y="148" width="26" height="44" rx="9"/>
+    <rect x="582" y="148" width="26" height="44" rx="9"/>
+    <rect x="416" y="832" width="26" height="44" rx="9"/>
+    <rect x="499" y="832" width="26" height="44" rx="9"/>
+    <rect x="582" y="832" width="26" height="44" rx="9"/>
+  </g>
+
+  <!-- Pahlı geometrik 'O' monogram halkası -->
+  <path filter="url(#softGlow)" fill="url(#obtikGrad)" fill-rule="evenodd" d="
+    M 278 167 L 746 167 L 857 278 L 857 746 L 746 857 L 278 857 L 167 746 L 167 278 Z
+    M 339 264 L 685 264 L 760 339 L 760 685 L 685 760 L 339 760 L 264 685 L 264 339 Z
+  "/>
+
+  <!-- OBD-II J1962 16-pin trapez soket gövdesi -->
+  <polygon points="357,426 667,426 634,604 390,604"
+           fill="#0C1622" stroke="url(#obtikGrad)" stroke-width="18" stroke-linejoin="round"/>
+
+  <!-- Üst 8 Pin (1-8) -->
+  <g fill="#82F5FF">
+    <rect x="403" y="458" width="12" height="23" rx="4"/>
+    <rect x="432" y="458" width="12" height="23" rx="4"/>
+    <rect x="461" y="458" width="12" height="23" rx="4"/>
+    <rect x="491" y="458" width="12" height="23" rx="4"/>
+    <rect x="520" y="458" width="12" height="23" rx="4"/>
+    <rect x="549" y="458" width="12" height="23" rx="4"/>
+    <rect x="579" y="458" width="12" height="23" rx="4"/>
+    <rect x="608" y="458" width="12" height="23" rx="4"/>
+  </g>
+
+  <!-- Alt 8 Pin (9-16) -->
+  <g fill="#3EF5B9">
+    <rect x="421" y="546" width="12" height="23" rx="4"/>
+    <rect x="445" y="546" width="12" height="23" rx="4"/>
+    <rect x="470" y="546" width="12" height="23" rx="4"/>
+    <rect x="494" y="546" width="12" height="23" rx="4"/>
+    <rect x="518" y="546" width="12" height="23" rx="4"/>
+    <rect x="543" y="546" width="12" height="23" rx="4"/>
+    <rect x="567" y="546" width="12" height="23" rx="4"/>
+    <rect x="591" y="546" width="12" height="23" rx="4"/>
+  </g>
+
+  <!-- Canlı Teşhis Nabız (Pulse) Çizgisi -->
+  <polyline points="297,515 423,515 451,543 493,448 538,577 574,493 601,515 727,515"
+            fill="none" stroke="#0B1218" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.78"/>
+  <polyline filter="url(#softGlow)"
+            points="297,515 423,515 451,543 493,448 538,577 574,493 601,515 727,515"
+            fill="none" stroke="#00F5B9" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="297,515 423,515 451,543 493,448 538,577 574,493 601,515 727,515"
+            fill="none" stroke="#F0FFFC" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

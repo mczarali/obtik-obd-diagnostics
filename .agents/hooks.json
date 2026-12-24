@@ -1,0 +1,32 @@
+{
+  "vehicle-safety-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3 ../tools/hooks/pre_tool_safety_guard.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "post-edit-verify": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3 ../tools/hooks/post_tool_verify.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

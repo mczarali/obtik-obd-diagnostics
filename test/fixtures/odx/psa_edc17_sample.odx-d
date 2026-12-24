@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ODX MODEL-VERSION="2.2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DIAG-LAYER-CONTAINER ID="DLC.PSA_EDC17">
+    <SHORT-NAME>PSA_EDC17_DLC</SHORT-NAME>
+    <BASE-VARIANTS>
+      <BASE-VARIANT ID="BV.PSA_EDC17C60">
+        <SHORT-NAME>PSA_EDC17C60</SHORT-NAME>
+        <LONG-NAME>PSA 1.6 HDi Bosch EDC17C60 Motor Kontrol Ünitesi</LONG-NAME>
+        <DIAG-DATA-DICTIONARY-SPEC>
+          <DTC-DOPS>
+            <DTC-DOP ID="DOP.DTC_TABLE">
+              <SHORT-NAME>DTC_Table</SHORT-NAME>
+              <COMPU-METHOD>
+                <CATEGORY>IDENTICAL</CATEGORY>
+              </COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_UINT32" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>24</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_UINT32"/>
+              <DTCS>
+                <DTC ID="DTC.P040162">
+                  <SHORT-NAME>DTC_P0401_62</SHORT-NAME>
+                  <TROUBLE-CODE>262498</TROUBLE-CODE>
+                  <DISPLAY-TROUBLE-CODE>P0401-62</DISPLAY-TROUBLE-CODE>
+                  <TEXT>EGR Hava Akışı Yetersiz — Sinyal Karşılaştırma Hatası (ODX)</TEXT>
+                </DTC>
+                <DTC ID="DTC.P140014">
+                  <SHORT-NAME>DTC_P1400_14</SHORT-NAME>
+                  <TROUBLE-CODE>1310740</TROUBLE-CODE>
+                  <DISPLAY-TROUBLE-CODE>P1400-14</DISPLAY-TROUBLE-CODE>
+                  <TEXT>DPF Fark Basınç Sensörü — Kısa Devre Toprağa veya Açık Devre (ODX)</TEXT>
+                </DTC>
+                <DTC ID="DTC.B100311">
+                  <SHORT-NAME>DTC_B1003_11</SHORT-NAME>
+                  <TROUBLE-CODE>9437969</TROUBLE-CODE>
+                  <DISPLAY-TROUBLE-CODE>B1003-11</DISPLAY-TROUBLE-CODE>
+                  <TEXT>BSI Güvenli Konfigürasyon Eksik — Kısa Devre Şase (ODX)</TEXT>
+                </DTC>
+                <DTC ID="DTC.U1F0087">
+                  <SHORT-NAME>DTC_U1F00_87</SHORT-NAME>
+                  <TROUBLE-CODE>14614663</TROUBLE-CODE>
+                  <DISPLAY-TROUBLE-CODE>U1F00-87</DISPLAY-TROUBLE-CODE>
+                  <TEXT>CAN Ağı Hata Kaydedilmemiş — Eksik Mesaj (ODX)</TEXT>
+                </DTC>
+              </DTCS>
+            </DTC-DOP>
+          </DTC-DOPS>
+          <DATA-OBJECT-PROPS>
+            <DATA-OBJECT-PROP ID="DOP.DID_F40C_RPM">
+              <SHORT-NAME>Engine_Speed_F40C</SHORT-NAME>
+              <LONG-NAME>Motor Devri (RPM)</LONG-NAME>
+              <COMPU-METHOD>
+                <CATEGORY>LINEAR</CATEGORY>
+                <COMPU-INTERNAL-TO-PHYS>
+                  <COMPU-SCALES>
+                    <COMPU-SCALE>
+                      <COMPU-RATIONAL-COEFFS>
+                        <COMPU-NUMERATOR>
+                          <V>0</V>
+                          <V>0.25</V>
+                        </COMPU-NUMERATOR>
+                        <COMPU-DENOMINATOR>
+                          <V>1</V>
+                        </COMPU-DENOMINATOR>
+                      </COMPU-RATIONAL-COEFFS>
+                    </COMPU-SCALE>
+                  </COMPU-SCALES>
+                </COMPU-INTERNAL-TO-PHYS>
+              </COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_UINT32" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>16</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_FLOAT64"/>
+              <UNIT-REF ID-REF="UNIT.RPM"/>
+            </DATA-OBJECT-PROP>
+            <DATA-OBJECT-PROP ID="DOP.DID_F405_COOLANT">
+              <SHORT-NAME>Coolant_Temp_F405</SHORT-NAME>
+              <LONG-NAME>Soğutma Suyu Sıcaklığı</LONG-NAME>
+              <COMPU-METHOD>
+                <CATEGORY>LINEAR</CATEGORY>
+                <COMPU-INTERNAL-TO-PHYS>
+                  <COMPU-SCALES>
+                    <COMPU-SCALE>
+                      <COMPU-RATIONAL-COEFFS>
+                        <COMPU-NUMERATOR>
+                          <V>-40</V>
+                          <V>1</V>
+                        </COMPU-NUMERATOR>
+                        <COMPU-DENOMINATOR>
+                          <V>1</V>
+                        </COMPU-DENOMINATOR>
+                      </COMPU-RATIONAL-COEFFS>
+                    </COMPU-SCALE>
+                  </COMPU-SCALES>
+                </COMPU-INTERNAL-TO-PHYS>
+              </COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_UINT32" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>8</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_FLOAT64"/>
+              <UNIT-REF ID-REF="UNIT.DEGC"/>
+            </DATA-OBJECT-PROP>
+            <DATA-OBJECT-PROP ID="DOP.DID_D401_DPF_SOOT">
+              <SHORT-NAME>DPF_Soot_Mass_D401</SHORT-NAME>
+              <LONG-NAME>DPF Kurum Kütlesi (OEM DID D401)</LONG-NAME>
+              <COMPU-METHOD>
+                <CATEGORY>LINEAR</CATEGORY>
+                <COMPU-INTERNAL-TO-PHYS>
+                  <COMPU-SCALES>
+                    <COMPU-SCALE>
+                      <COMPU-RATIONAL-COEFFS>
+                        <COMPU-NUMERATOR>
+                          <V>0</V>
+                          <V>0.1</V>
+                        </COMPU-NUMERATOR>
+                        <COMPU-DENOMINATOR>
+                          <V>1</V>
+                        </COMPU-DENOMINATOR>
+                      </COMPU-RATIONAL-COEFFS>
+                    </COMPU-SCALE>
+                  </COMPU-SCALES>
+                </COMPU-INTERNAL-TO-PHYS>
+              </COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_UINT32" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>16</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_FLOAT64"/>
+              <UNIT-REF ID-REF="UNIT.GRAM"/>
+            </DATA-OBJECT-PROP>
+          </DATA-OBJECT-PROPS>
+          <UNIT-SPEC>
+            <UNITS>
+              <UNIT ID="UNIT.RPM">
+                <SHORT-NAME>rpm</SHORT-NAME>
+                <DISPLAY-NAME>RPM</DISPLAY-NAME>
+              </UNIT>
+              <UNIT ID="UNIT.DEGC">
+                <SHORT-NAME>degC</SHORT-NAME>
+                <DISPLAY-NAME>°C</DISPLAY-NAME>
+              </UNIT>
+              <UNIT ID="UNIT.GRAM">
+                <SHORT-NAME>g</SHORT-NAME>
+                <DISPLAY-NAME>g</DISPLAY-NAME>
+              </UNIT>
+            </UNITS>
+          </UNIT-SPEC>
+        </DIAG-DATA-DICTIONARY-SPEC>
+      </BASE-VARIANT>
+    </BASE-VARIANTS>
+  </DIAG-LAYER-CONTAINER>
+</ODX>

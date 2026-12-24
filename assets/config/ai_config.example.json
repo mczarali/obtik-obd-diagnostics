@@ -1,0 +1,6 @@
+{
+  "AI_API_KEY": "",
+  "AI_PROJECT_NAME": "projects/YOUR_PROJECT_NUMBER",
+  "AI_PROJECT_NUMBER": "YOUR_PROJECT_NUMBER",
+  "AI_MODEL": "gemini-2.5-flash"
+}
